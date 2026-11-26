@@ -4,13 +4,12 @@ import dev.jamie.ddd.infrastructure.distributed.redisson.RedisDistributedLocker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
-import org.springframework.stereotype.Service;
 
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @RequiredArgsConstructor
-public class RedissonDistributedLocker implements RedisDistributedLocker {
+public class RedissonDistributedLockerImpl implements RedisDistributedLocker {
 
     private final RLock rLock;
     private final String lockKey;

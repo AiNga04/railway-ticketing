@@ -1,31 +1,98 @@
 server:
-  port: 8080
+  port: 8081
   tomcat:
     threads:
-      max: 10
+      max: 200 # Tăng lên 200 (hoặc giữ 10 nếu muốn cố tình ép nghẽn để test JMeter)
   servlet:
     context-path: /api/v1
 
 spring:
-#  application
   application:
     name: railway-ticketing
-#  DBS
-  datasource: <6 keys>
-  jpa: <4 keys>
-  jackson: <1 keys>
-#  Redis server connection settings
-  data: <1 keys>
+  profiles:
+    active: dev
 
-resilience4j.ratelimiter:
-  instances:
-    backendA:
-      limitForPeriod: 10
-      limitRefreshPeriod: 1s
-      timeoutDuration: 0
-      registerHealthIndicator: true
-      eventConsumerBufferSize: 100
-    backendB:
-      limitForPeriod: 6
-      limitRefreshPeriod: 500ms
-      timeoutDuration: 3s
+  # Cấu hình MySQL
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3316/vetautet?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: 123123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+  # Cấu hình JPA / Hibernate (Ngang hàng với datasource)
+  jpa:
+    database: mysql
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+
+  # Cấu hình Jackson 3 (Ngang hàng với datasource)
+  jackson:
+    serialization:
+      indent-output: true
+
+  # Cấu hình Redis (Ngang hàng với datasource)
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6319
+      database: 0
+      password: ""
+      connect-timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+          max-wait: 2000ms
+
+# Cấu hình Resilience4j thực tế
+resilience4j:
+  circuitbreaker:
+    instances:
+      paymentGateway:
+        registerHealthIndicator: true
+        slidingWindowType: TIME_BASED
+        slidingWindowSize: 30
+        minimumNumberOfCalls: 20
+        failureRateThreshold: 50
+        slowCallRateThreshold: 70
+        slowCallDurationThreshold: 3s
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+  ratelimiter:
+    instances:
+      seatHoldApi:
+        limitForPeriod: 150
+        limitRefreshPeriod: 1s
+        timeoutDuration: 0s
+        registerHealthIndicator: true
+      trainSearchApi:
+        limitForPeriod: 500
+        limitRefreshPeriod: 1s
+        timeoutDuration: 200ms
+        registerHealthIndicator: true
+
+# Cấu hình Spring Boot Actuator
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include:
+          - "*"
+  endpoint:
+    health:
+      show-details: always
