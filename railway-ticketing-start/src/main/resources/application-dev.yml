@@ -1,0 +1,31 @@
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 10
+  servlet:
+    context-path: /api/v1
+
+spring:
+#  application
+  application:
+    name: railway-ticketing
+#  DBS
+  datasource: <6 keys>
+  jpa: <4 keys>
+  jackson: <1 keys>
+#  Redis server connection settings
+  data: <1 keys>
+
+resilience4j.ratelimiter:
+  instances:
+    backendA:
+      limitForPeriod: 10
+      limitRefreshPeriod: 1s
+      timeoutDuration: 0
+      registerHealthIndicator: true
+      eventConsumerBufferSize: 100
+    backendB:
+      limitForPeriod: 6
+      limitRefreshPeriod: 500ms
+      timeoutDuration: 3s
