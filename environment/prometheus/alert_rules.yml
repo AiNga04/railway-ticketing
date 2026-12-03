@@ -3,7 +3,7 @@ groups:
     rules:
       # Cảnh báo khi API không phản hồi quá 1 phút
       - alert: ApiServiceDown
-        expr: up{job="backend-api"} == 0
+        expr: up{job="railway-ticketing-api"} == 0
         for: 1m
         labels:
           severity: critical
