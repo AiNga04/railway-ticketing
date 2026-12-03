@@ -15,6 +15,7 @@ scrape_configs:
   # Giám sát Spring Boot API Service
   - job_name: 'railway-ticketing-api'
     metrics_path: '/api/v1/actuator/prometheus' # Endpoint mặc định của Spring Boot Actuator
+    scrape_interval: 5s
     static_configs:
       - targets: ['host.docker.internal:8080']
         labels:
@@ -22,8 +23,19 @@ scrape_configs:
           service: 'core-api'
 
   # Giám sát phần cứng Server
-  - job_name: 'node-exporter'
+  - job_name: 'railway-ticketing-node-exporter'
+    scrape_interval: 5s
     static_configs:
       - targets: ['node-exporter:9100']
         labels:
           instance: 'ubuntu-server-01'
+
+    # Giám sát mysql
+  - job_name: 'railway-ticketing-mysql-exporter'
+    scrape_interval: 5s
+    static_configs:
+      - targets: ['mysqld-exporter:9104']
+        labels:
+          instance: 'mysql-server'
+    metrics_path: "/metrics"
+    
