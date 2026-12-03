@@ -1,0 +1,27 @@
+groups:
+  - name: api_alerts
+    rules:
+      # Cảnh báo khi API không phản hồi quá 1 phút
+      - alert: ApiServiceDown
+        expr: up{job="backend-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API Service {{ $labels.instance }} is DOWN"
+          description: "Prometheus không thể scrape metrics từ {{ $labels.instance }} trong hơn 1 phút."
+
+      # Cảnh báo khi tỉ lệ lỗi HTTP 5xx vượt quá 5% tổng request trong 5 phút
+      - alert: HighHttp5xxErrorRate
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            /
+            sum(rate(http_server_requests_seconds_count[5m]))
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tỉ lệ lỗi 5xx cao trên {{ $labels.service }}"
+          description: "Tỉ lệ lỗi 5xx đang vượt ngưỡng 5% (hiện tại: {{ $value | printf \"%.2f\" }}%)."

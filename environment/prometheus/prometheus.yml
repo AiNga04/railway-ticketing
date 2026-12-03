@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s     # Cào metrics mỗi 15 giây
+  evaluation_interval: 15s # Đánh giá rule cảnh báo mỗi 15 giây
+
+rule_files:
+  - "alert_rules.yml"
+
+scrape_configs:
+  # Tự giám sát chính Prometheus
+  - job_name: 'railway-ticketing-prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:9090']
+    metrics_path: "/metrics"
+
+  # Giám sát Spring Boot API Service
+  - job_name: 'railway-ticketing-api'
+    metrics_path: '/api/v1/actuator/prometheus' # Endpoint mặc định của Spring Boot Actuator
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+        labels:
+          env: 'production'
+          service: 'core-api'
