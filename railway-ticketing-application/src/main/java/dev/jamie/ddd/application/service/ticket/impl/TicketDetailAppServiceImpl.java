@@ -2,6 +2,7 @@ package dev.jamie.ddd.application.service.ticket.impl;
 
 import dev.jamie.ddd.application.service.ticket.TicketDetailAppService;
 import dev.jamie.ddd.application.service.ticket.cache.TicketDetailCacheService;
+import dev.jamie.ddd.application.service.ticket.cache.TicketListPageCache;
 import dev.jamie.ddd.domain.model.entity.TicketDetail;
 import dev.jamie.ddd.domain.service.TicketDetailDomainService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class TicketDetailAppServiceImpl implements TicketDetailAppService {
 
     private final TicketDetailCacheService ticketDetailCacheService;
+    private final TicketListPageCache ticketListPageCache;
     private final TicketDetailDomainService ticketDetailDomainService;
 
     @Override
@@ -25,6 +27,6 @@ public class TicketDetailAppServiceImpl implements TicketDetailAppService {
 
     @Override
     public Page<TicketDetail> getAllTickets(Pageable pageable) {
-        return ticketDetailDomainService.getTicketDetailByPage(pageable);
+        return ticketListPageCache.get(pageable, () -> ticketDetailDomainService.getTicketDetailByPage(pageable));
     }
 }

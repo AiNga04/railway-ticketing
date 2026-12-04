@@ -21,6 +21,8 @@ scrape_configs:
         labels:
           env: 'production'
           service: 'core-api'
+          application: 'railway-ticketing'
+          namespace: 'local'
 
   # Giám sát phần cứng Server
   - job_name: 'railway-ticketing-node-exporter'
@@ -37,5 +39,16 @@ scrape_configs:
       - targets: ['mysqld-exporter:9104']
         labels:
           instance: 'mysql-server'
+    metrics_path: "/metrics"
+
+  # Giám sát Redis
+  - job_name: 'railway-ticketing-redis-exporter'
+    scrape_interval: 5s
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels:
+          instance: 'redis-server'
+          namespace: 'local'
+          pod: 'redis-exporter'
     metrics_path: "/metrics"
     

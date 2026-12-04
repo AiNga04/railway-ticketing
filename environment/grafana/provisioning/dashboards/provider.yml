@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: Railway Ticketing
+    orgId: 1
+    folder: Railway Ticketing
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

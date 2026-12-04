@@ -106,5 +106,12 @@
             <artifactId>mysql-connector-j</artifactId>
             <version>26.10.0</version>
         </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/com.google.guava/guava -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>33.8.0-jre</version>
+        </dependency>
     </dependencies>
 </project>
