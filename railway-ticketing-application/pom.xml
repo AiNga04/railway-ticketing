@@ -29,6 +29,12 @@
             <artifactId>railway-ticketing-infrastructure</artifactId>
             <version>${project.version}</version>
         </dependency>
+
+        <!-- Guava Cache (TicketListPageCache) -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+        </dependency>
     </dependencies>
 
 </project>
